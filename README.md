@@ -6,15 +6,6 @@ A multi-module Kotlin Multiplatform (KMP) application built to demonstrate moder
 practices. It consumes the [Spaceflight News API](https://spaceflightnewsapi.net/) to provide a
 list-detail view of the latest spaceflight articles.
 
-## AI Disclosure
-
-This project is developed with AI assistance. I guide the implementation and review every
-AI-generated line to check whether it is necessary and follows best practices. For example, I
-refined the [convention plugins' build file](build-logic/convention/build.gradle.kts) line by line
-to keep the configuration minimal. I also reworked
-the [Navigation 3 back stack](shared/src/commonMain/kotlin/com/github/deweyreed/souvenir/App.kt)
-multiple times to find the most straightforward approach.
-
 ## Screenshots
 
 ![Screenshot](docs/images/screenshot.webp)
