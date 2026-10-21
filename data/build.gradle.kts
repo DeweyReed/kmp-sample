@@ -22,6 +22,7 @@ kotlin {
                 implementation(libs.androidx.sqlite.bundled)
 
                 implementation(libs.ktor.core)
+                implementation(libs.ktor.defaults)
                 implementation(libs.ktor.contentNegotiation)
                 implementation(libs.ktor.kotlinxJson)
 
@@ -36,13 +37,6 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.androidx.startup)
-            implementation(libs.ktor.okhttp)
-        }
-        iosMain.dependencies {
-            implementation(libs.ktor.darwin)
-        }
-        jvmMain.dependencies {
-            implementation(libs.ktor.java)
         }
     }
 }

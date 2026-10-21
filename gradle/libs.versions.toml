@@ -10,19 +10,19 @@ android-targetSdk = "37"
 version-code = "1"
 version-name = "1.0.0"
 
-room3 = "3.0.2"
+room3 = "3.0.3"
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-compose-multiplatform = "org.jetbrains.compose:1.12.1"
+compose-multiplatform = "org.jetbrains.compose:1.12.2"
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-kmpLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 android-lint = { id = "com.android.lint", version.ref = "agp" }
-ksp = { id = "com.google.devtools.ksp", version = "2.3.11" }
-metro = "dev.zacsweers.metro:1.4.2"
+ksp = { id = "com.google.devtools.ksp", version = "2.3.12" }
+metro = "dev.zacsweers.metro:1.4.5"
 room3 = { id = "androidx.room3", version.ref = "room3" }
 
 convention-kmp-library = { id = "convention-kmp-library" }
@@ -39,9 +39,9 @@ kotlinx-serialization-core = "org.jetbrains.kotlinx:kotlinx-serialization-core:1
 kotlinx-serialization-json = "org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0"
 kotlinx-io-byteString = "org.jetbrains.kotlinx:kotlinx-io-bytestring:0.9.1"
 
-compose-foundation = "org.jetbrains.compose.foundation:foundation:1.12.1"
+compose-foundation = "org.jetbrains.compose.foundation:foundation:1.12.2"
 compose-material3 = "org.jetbrains.compose.material3:material3:1.9.0"
-compose-resources = "org.jetbrains.compose.components:components-resources:1.12.1"
+compose-resources = "org.jetbrains.compose.components:components-resources:1.12.2"
 
 compose-lintChecks = "com.slack.lint.compose:compose-lint-checks:1.6.1"
 
@@ -52,23 +52,21 @@ androidx-startup = "androidx.startup:startup-runtime:1.2.0"
 
 room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
 room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room3" }
-androidx-sqlite-bundled = "androidx.sqlite:sqlite-bundled:2.7.0"
+androidx-sqlite-bundled = "androidx.sqlite:sqlite-bundled:2.7.1"
 
 datastore-core = "androidx.datastore:datastore:1.2.1"
 datastore-preferences = "androidx.datastore:datastore-preferences:1.2.1"
 
-metro-viewModelCompose = "dev.zacsweers.metro:metrox-viewmodel-compose:1.4.2"
+metro-viewModelCompose = "dev.zacsweers.metro:metrox-viewmodel-compose:1.4.5"
 
-ktor-core = "io.ktor:ktor-client-core:3.5.2"
-ktor-okhttp = "io.ktor:ktor-client-okhttp:3.5.2"
-ktor-darwin = "io.ktor:ktor-client-darwin:3.5.2"
-ktor-java = "io.ktor:ktor-client-java:3.5.2"
-ktor-contentNegotiation = "io.ktor:ktor-client-content-negotiation:3.5.2"
-ktor-kotlinxJson = "io.ktor:ktor-serialization-kotlinx-json:3.5.2"
-ktor-mock = "io.ktor:ktor-client-mock:3.5.2"
+ktor-core = "io.ktor:ktor-client-core:3.6.0"
+ktor-defaults = "io.ktor:ktor-client-engine-defaults:3.6.0"
+ktor-contentNegotiation = "io.ktor:ktor-client-content-negotiation:3.6.0"
+ktor-kotlinxJson = "io.ktor:ktor-serialization-kotlinx-json:3.6.0"
+ktor-mock = "io.ktor:ktor-client-mock:3.6.0"
 
-coil-core = "io.coil-kt.coil3:coil-compose:3.6.1"
-coil-ktor = "io.coil-kt.coil3:coil-network-ktor3:3.6.2"
+coil-core = "io.coil-kt.coil3:coil-compose:3.6.3"
+coil-ktor = "io.coil-kt.coil3:coil-network-ktor3:3.6.3"
 
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version = "1.1.2" }
 
