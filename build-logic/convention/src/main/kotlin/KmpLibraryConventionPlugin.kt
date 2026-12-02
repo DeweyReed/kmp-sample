@@ -19,9 +19,12 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             configure<KotlinMultiplatformAndroidLibraryTarget> {
                 compileSdk {
                     version = release(
-                        target.libs.findVersion("android-compileSdk")
+                        target.libs.findVersion("android-compileSdk-major")
                             .get().requiredVersion.toInt()
-                    )
+                    ) {
+                        minorApiLevel = target.libs.findVersion("android-compileSdk-minor")
+                            .get().requiredVersion.toInt()
+                    }
                 }
                 minSdk =
                     target.libs.findVersion("android-minSdk").get().requiredVersion.toInt()

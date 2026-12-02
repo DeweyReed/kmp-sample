@@ -14,7 +14,9 @@ kotlin {
 android {
     namespace = "com.github.deweyreed.souvenir"
     compileSdk {
-        version = release(libs.versions.android.compileSdk.get().toInt())
+        version = release(libs.versions.android.compileSdk.major.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdk.minor.get().toInt()
+        }
     }
 
     defaultConfig {
