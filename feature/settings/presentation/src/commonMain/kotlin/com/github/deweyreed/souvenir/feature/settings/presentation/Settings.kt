@@ -107,10 +107,11 @@ private fun SettingsContent(
         item {
             var showThemeDialog by rememberSaveable { mutableStateOf(false) }
             ListItem(
-                headlineContent = { Text("Theme") },
-                supportingContent = { Text(uiState.theme.name) },
                 modifier = Modifier.clickable { showThemeDialog = true },
-            )
+                supportingContent = { Text(uiState.theme.name) },
+            ) {
+                Text("Theme")
+            }
             if (showThemeDialog) {
                 ThemeDialog(
                     currentTheme = uiState.theme,
@@ -135,7 +136,6 @@ private fun ThemeDialog(
             Column {
                 AppTheme.entries.forEach { theme ->
                     ListItem(
-                        headlineContent = { Text(theme.name) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .selectable(
@@ -147,7 +147,9 @@ private fun ThemeDialog(
                             RadioButton(selected = theme == currentTheme, onClick = null)
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    )
+                    ) {
+                        Text(theme.name)
+                    }
                 }
             }
         },

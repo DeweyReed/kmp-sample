@@ -4,13 +4,15 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import com.github.deweyreed.souvenir.base.api.Qualifiers
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import me.sujanpoudel.utils.paths.appDataDirectory
 import me.sujanpoudel.utils.paths.utils.div
 
 @ContributesTo(AppScope::class)
-actual interface AppDatabaseBuilderProvider {
+@BindingContainer
+actual object AppDatabaseBuilderProvider {
     @Provides
     fun getDatabaseBuilder(
         @Qualifiers.AppId appId: String,

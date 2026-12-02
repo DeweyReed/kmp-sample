@@ -5,6 +5,7 @@ package com.github.deweyreed.souvenir.data
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -13,7 +14,8 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
 @ContributesTo(AppScope::class)
-actual interface AppDatabaseBuilderProvider {
+@BindingContainer
+actual object AppDatabaseBuilderProvider {
     @Provides
     fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
         val dbFilePath = "${documentDirectory()}/$DATABASE_NAME"

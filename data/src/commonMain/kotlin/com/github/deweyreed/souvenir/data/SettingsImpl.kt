@@ -65,7 +65,7 @@ internal class SettingsImpl(
     }
 }
 
-expect interface DataStoreProvider
+expect object DataStoreProvider
 
 internal fun createDataStore(producePath: () -> String): DataStore<Preferences> {
     return PreferenceDataStoreFactory.createWithPath(

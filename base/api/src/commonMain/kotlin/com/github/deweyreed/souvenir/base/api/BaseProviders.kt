@@ -1,6 +1,7 @@
 package com.github.deweyreed.souvenir.base.api
 
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
@@ -12,7 +13,8 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 
 @ContributesTo(AppScope::class)
-interface BaseProviders {
+@BindingContainer
+object BaseProviders {
 
     @SingleIn(AppScope::class)
     @Provides
