@@ -28,12 +28,28 @@ data class ArticleData(
     val updatedAt: String,
 )
 
-internal fun ArticleData.toEntity(): ArticleEntity {
+internal fun ArticleData.toEntity(isFavorite: Boolean): ArticleEntity {
     return ArticleEntity(
         id = id,
         title = title,
         imageUrl = imageUrl,
         summary = summary,
+        url = url,
+        publishedAt = publishedAt,
+        updatedAt = updatedAt,
+        isFavorite = isFavorite,
+    )
+}
+
+internal fun ArticleEntity.toData(): ArticleData {
+    return ArticleData(
+        id = id,
+        title = title,
+        url = url,
+        imageUrl = imageUrl,
+        summary = summary,
+        publishedAt = publishedAt,
+        updatedAt = updatedAt,
     )
 }
 

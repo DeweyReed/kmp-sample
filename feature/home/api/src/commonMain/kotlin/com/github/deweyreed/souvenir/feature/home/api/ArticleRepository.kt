@@ -7,4 +7,7 @@ interface ArticleRepository {
     fun getItemsPagination(): Pagination<ArticleEntity>
     fun getItemFlow(id: Long): Flow<ArticleEntity?>
     suspend fun refreshItems()
+    fun getFavoritesFlow(): Flow<List<ArticleEntity>>
+    suspend fun saveFavorite(article: ArticleEntity)
+    suspend fun removeFavorite(id: Long): (suspend () -> Unit)?
 }

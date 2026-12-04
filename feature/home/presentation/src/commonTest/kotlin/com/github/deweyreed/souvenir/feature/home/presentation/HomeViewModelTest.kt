@@ -47,8 +47,26 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         val items = listOf(
-            ArticleEntity(1L, "Title 1", "Image 1", "Summary 1"),
-            ArticleEntity(2L, "Title 2", "Image 2", "Summary 2")
+            ArticleEntity(
+                id = 1L,
+                title = "Title 1",
+                imageUrl = "Image 1",
+                summary = "Summary 1",
+                url = "https://example.com/articles/1",
+                publishedAt = "2026-01-01",
+                updatedAt = "2026-01-02",
+                isFavorite = false,
+            ),
+            ArticleEntity(
+                id = 2L,
+                title = "Title 2",
+                imageUrl = "Image 2",
+                summary = "Summary 2",
+                url = "https://example.com/articles/2",
+                publishedAt = "2026-01-01",
+                updatedAt = "2026-01-02",
+                isFavorite = false,
+            ),
         )
         repository.itemsFlow.value = items
         advanceUntilIdle()
@@ -59,7 +77,16 @@ class HomeViewModelTest {
     @Test
     fun `cached items become ready after initial wait while refresh is pending`() = runTest {
         val cachedItems = listOf(
-            ArticleEntity(1L, "Cached", "Cached image", "Cached summary"),
+            ArticleEntity(
+                id = 1L,
+                title = "Cached",
+                imageUrl = "Cached image",
+                summary = "Cached summary",
+                url = "https://example.com/articles/1",
+                publishedAt = "2026-01-01",
+                updatedAt = "2026-01-02",
+                isFavorite = false,
+            ),
         )
         repository.itemsFlow.value = cachedItems
         repository.suspendRefresh = true
@@ -131,6 +158,18 @@ class HomeViewModelTest {
             if (suspendRefresh) {
                 finishRefresh.await()
             }
+        }
+
+        override fun getFavoritesFlow(): Flow<List<ArticleEntity>> {
+            error("Not used")
+        }
+
+        override suspend fun saveFavorite(article: ArticleEntity) {
+            error("Not used")
+        }
+
+        override suspend fun removeFavorite(id: Long): (suspend () -> Unit)? {
+            error("Not used")
         }
     }
 }

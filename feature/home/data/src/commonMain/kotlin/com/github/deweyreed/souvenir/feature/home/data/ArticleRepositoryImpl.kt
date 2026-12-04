@@ -14,6 +14,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -31,12 +33,43 @@ internal class ArticleRepositoryImpl(
     private val loadMoreMutex = Mutex()
 
     override fun getItemsPagination(): Pagination<ArticleEntity> {
+        val favoriteIds = dao.getFavoriteIdsFlow().map { it.toSet() }.distinctUntilChanged()
         return Pagination(
-            flow = dao.getItemsFlow()
-                .map { it.map(ArticleData::toEntity) }
-                .flowOn(ioDispatcher),
+            flow = combine(dao.getItemsFlow(), favoriteIds) { articles, ids ->
+                articles.map { it.toEntity(isFavorite = it.id in ids) }
+            }.distinctUntilChanged().flowOn(ioDispatcher),
             loadMore = ::loadMore,
         )
+    }
+
+    override fun getItemFlow(id: Long): Flow<ArticleEntity?> {
+        return combine(dao.getItemFlow(id), dao.getFavoriteFlow(id)) { article, favorite ->
+            article?.toEntity(isFavorite = favorite != null) ?: favorite?.toEntity()
+        }.distinctUntilChanged()
+    }
+
+    override suspend fun refreshItems() {
+        itemsMutex.withLock {
+            withContext(ioDispatcher) {
+                val data = requestPage(FIRST_ITEMS_PAGE) ?: return@withContext
+                dao.replacePage(items = data.toDataList(), nextPage = data.next)
+            }
+        }
+    }
+
+    override fun getFavoritesFlow(): Flow<List<ArticleEntity>> {
+        return dao.getFavoritesFlow().map { favorites ->
+            favorites.map { it.toEntity() }
+        }.distinctUntilChanged()
+    }
+
+    override suspend fun saveFavorite(article: ArticleEntity) {
+        dao.saveFavorite(article.toData())
+    }
+
+    override suspend fun removeFavorite(id: Long): (suspend () -> Unit)? {
+        val favorite = dao.removeFavorite(id) ?: return null
+        return { dao.saveFavorite(article = favorite.toData(), saveOrder = favorite.saveOrder) }
     }
 
     private suspend fun loadMore() {
@@ -51,19 +84,6 @@ internal class ArticleRepositoryImpl(
             }
         } finally {
             loadMoreMutex.unlock()
-        }
-    }
-
-    override fun getItemFlow(id: Long): Flow<ArticleEntity?> {
-        return dao.getItemFlow(id).map { it?.toEntity() }
-    }
-
-    override suspend fun refreshItems() {
-        itemsMutex.withLock {
-            withContext(ioDispatcher) {
-                val data = requestPage(FIRST_ITEMS_PAGE) ?: return@withContext
-                dao.replacePage(items = data.toDataList(), nextPage = data.next)
-            }
         }
     }
 

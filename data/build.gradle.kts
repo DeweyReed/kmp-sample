@@ -38,6 +38,9 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.startup)
         }
+        jvmTest.dependencies {
+            implementation(libs.room3.testing)
+        }
     }
 }
 

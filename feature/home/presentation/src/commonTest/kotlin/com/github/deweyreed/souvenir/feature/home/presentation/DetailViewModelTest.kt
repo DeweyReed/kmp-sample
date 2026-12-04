@@ -38,7 +38,16 @@ class DetailViewModelTest {
 
     @Test
     fun `load should update ui state with article`() = runTest {
-        val article = ArticleEntity(1L, "Title", "Image", "Summary")
+        val article = ArticleEntity(
+            id = 1L,
+            title = "Title",
+            imageUrl = "Image",
+            summary = "Summary",
+            url = "https://example.com/articles/1",
+            publishedAt = "2026-01-01",
+            updatedAt = "2026-01-02",
+            isFavorite = false,
+        )
         repository.articleFlow(1L).value = article
 
         viewModel.load(1L)
@@ -49,8 +58,26 @@ class DetailViewModelTest {
 
     @Test
     fun `load with different id should switch observed article flow`() = runTest {
-        val article1 = ArticleEntity(1L, "Title 1", "Image 1", "Summary 1")
-        val article2 = ArticleEntity(2L, "Title 2", "Image 2", "Summary 2")
+        val article1 = ArticleEntity(
+            id = 1L,
+            title = "Title 1",
+            imageUrl = "Image 1",
+            summary = "Summary 1",
+            url = "https://example.com/articles/1",
+            publishedAt = "2026-01-01",
+            updatedAt = "2026-01-02",
+            isFavorite = false,
+        )
+        val article2 = ArticleEntity(
+            id = 2L,
+            title = "Title 2",
+            imageUrl = "Image 2",
+            summary = "Summary 2",
+            url = "https://example.com/articles/2",
+            publishedAt = "2026-01-01",
+            updatedAt = "2026-01-02",
+            isFavorite = false,
+        )
 
         repository.articleFlow(1L).value = article1
         viewModel.load(1L)
@@ -92,20 +119,33 @@ class DetailViewModelTest {
             mutableMapOf<Long, MutableStateFlow<ArticleEntity?>>()
         val requestedIds = mutableListOf<Long>()
 
-        fun articleFlow(id: Long): MutableStateFlow<ArticleEntity?> =
-            articleFlows.getOrPut(id) { MutableStateFlow(null) }
+        override fun getItemsPagination(): Pagination<ArticleEntity> {
+            error("Not used")
+        }
 
         override fun getItemFlow(id: Long): Flow<ArticleEntity?> {
             requestedIds += id
             return articleFlow(id)
         }
 
-        override fun getItemsPagination(): Pagination<ArticleEntity> {
+        override suspend fun refreshItems() {
             error("Not used")
         }
 
-        override suspend fun refreshItems() {
+        override fun getFavoritesFlow(): Flow<List<ArticleEntity>> {
             error("Not used")
+        }
+
+        override suspend fun saveFavorite(article: ArticleEntity) {
+            error("Not used")
+        }
+
+        override suspend fun removeFavorite(id: Long): (suspend () -> Unit)? {
+            error("Not used")
+        }
+
+        fun articleFlow(id: Long): MutableStateFlow<ArticleEntity?> {
+            return articleFlows.getOrPut(id) { MutableStateFlow(null) }
         }
     }
 }
