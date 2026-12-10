@@ -3,18 +3,19 @@ package com.github.deweyreed.souvenir.feature.home.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.deweyreed.souvenir.base.api.Pagination
+import com.github.deweyreed.souvenir.base.api.Qualifiers
 import com.github.deweyreed.souvenir.feature.home.api.ArticleEntity
 import com.github.deweyreed.souvenir.feature.home.api.ArticleRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -27,14 +28,18 @@ internal data class HomeUiState(
 
 internal sealed interface HomeAction {
     data object LoadMoreItems : HomeAction
+    data class ToggleFavorite(val article: ArticleEntity) : HomeAction
 }
 
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
-internal class HomeViewModel(private val repository: ArticleRepository) : ViewModel() {
-    private val _uiState = MutableStateFlow(HomeUiState())
-    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+internal class HomeViewModel(
+    private val repository: ArticleRepository,
+    @Qualifiers.CoroutineScope.Application private val applicationScope: CoroutineScope,
+) : ViewModel() {
+    val uiState: StateFlow<HomeUiState>
+        field = MutableStateFlow(HomeUiState())
     private var loadJob: Job? = null
     private var itemsPagination: Pagination<ArticleEntity>? = null
 
@@ -46,7 +51,7 @@ internal class HomeViewModel(private val repository: ArticleRepository) : ViewMo
                     // TODO: A better paging impl
                     // Avoid briefly showing cached content immediately before refreshed content.
                     delay(1.seconds)
-                    _uiState.update {
+                    uiState.update {
                         it.copy(isInitialContentReady = true)
                     }
                 }
@@ -57,7 +62,7 @@ internal class HomeViewModel(private val repository: ArticleRepository) : ViewMo
                     val pagination = repository.getItemsPagination()
                     itemsPagination = pagination
                     pagination.flow.collectLatest { items ->
-                        _uiState.update {
+                        uiState.update {
                             it.copy(articles = items)
                         }
                     }
@@ -71,6 +76,15 @@ internal class HomeViewModel(private val repository: ArticleRepository) : ViewMo
             HomeAction.LoadMoreItems -> {
                 viewModelScope.launch {
                     itemsPagination?.loadMore?.invoke()
+                }
+            }
+            is HomeAction.ToggleFavorite -> {
+                applicationScope.launch {
+                    if (action.article.isFavorite) {
+                        repository.removeFavorite(action.article.id)
+                    } else {
+                        repository.saveFavorite(action.article)
+                    }
                 }
             }
         }

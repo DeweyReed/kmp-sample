@@ -1,11 +1,15 @@
 package com.github.deweyreed.souvenir.feature.home.presentation
 
+import androidx.lifecycle.viewModelScope
 import com.github.deweyreed.souvenir.base.api.Pagination
 import com.github.deweyreed.souvenir.feature.home.api.ArticleEntity
 import com.github.deweyreed.souvenir.feature.home.api.ArticleRepository
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -26,6 +30,17 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
+    private val applicationScope = CoroutineScope(SupervisorJob() + testDispatcher)
+    private val article = ArticleEntity(
+        id = 1L,
+        title = "Article",
+        imageUrl = "https://example.com/images/1",
+        summary = "Summary",
+        url = "https://example.com/articles/1",
+        publishedAt = "2026-01-01",
+        updatedAt = "2026-01-02",
+        isFavorite = false,
+    )
     private lateinit var repository: FakeArticleRepository
     private lateinit var viewModel: HomeViewModel
 
@@ -33,11 +48,13 @@ class HomeViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         repository = FakeArticleRepository()
-        viewModel = HomeViewModel(repository)
+        viewModel = HomeViewModel(repository = repository, applicationScope = applicationScope)
     }
 
     @AfterTest
     fun tearDown() {
+        viewModel.viewModelScope.cancel()
+        applicationScope.cancel()
         Dispatchers.resetMain()
     }
 
@@ -132,6 +149,36 @@ class HomeViewModelTest {
         assertTrue(repository.loadMoreCalled)
     }
 
+    @Test
+    fun `heart saves and removes the article without changing feed order`() = runTest {
+        val other = article.copy(id = 2L, title = "Other article")
+        val saved = article.copy(isFavorite = true)
+        repository.itemsFlow.value = listOf(other, article)
+        viewModel.load()
+        advanceUntilIdle()
+
+        viewModel.onAction(HomeAction.ToggleFavorite(article))
+        advanceUntilIdle()
+
+        assertEquals(listOf(other, saved), viewModel.uiState.value.articles)
+
+        viewModel.onAction(HomeAction.ToggleFavorite(saved))
+        advanceUntilIdle()
+
+        assertEquals(listOf(other, article), viewModel.uiState.value.articles)
+    }
+
+    @Test
+    fun `heart saves the article after Home is cleared`() = runTest {
+        repository.itemsFlow.value = listOf(article)
+
+        viewModel.onAction(HomeAction.ToggleFavorite(article))
+        viewModel.viewModelScope.cancel()
+        advanceUntilIdle()
+
+        assertEquals(listOf(article.copy(isFavorite = true)), repository.itemsFlow.value)
+    }
+
     private class FakeArticleRepository : ArticleRepository {
         val itemsFlow =
             MutableStateFlow<List<ArticleEntity>>(emptyList())
@@ -165,11 +212,24 @@ class HomeViewModelTest {
         }
 
         override suspend fun saveFavorite(article: ArticleEntity) {
-            error("Not used")
+            itemsFlow.value = itemsFlow.value.map {
+                if (it.id == article.id) {
+                    it.copy(isFavorite = true)
+                } else {
+                    it
+                }
+            }
         }
 
         override suspend fun removeFavorite(id: Long): (suspend () -> Unit)? {
-            error("Not used")
+            itemsFlow.value = itemsFlow.value.map {
+                if (it.id == id) {
+                    it.copy(isFavorite = false)
+                } else {
+                    it
+                }
+            }
+            return null
         }
     }
 }

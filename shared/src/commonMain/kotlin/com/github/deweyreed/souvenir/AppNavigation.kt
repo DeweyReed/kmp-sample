@@ -9,6 +9,9 @@ internal sealed interface AppRoute : NavKey {
     data object Home : AppRoute
 
     @Serializable
+    data object Favorites : AppRoute
+
+    @Serializable
     data class Detail(val id: Long) : AppRoute
 
     @Serializable

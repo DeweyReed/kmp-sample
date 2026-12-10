@@ -99,6 +99,7 @@ class AppRouteSerializationTest {
         val serializer = NavBackStackSerializer<AppRoute>()
         val backStack = NavBackStack(
             AppRoute.Home,
+            AppRoute.Favorites,
             AppRoute.Detail(id = Long.MAX_VALUE),
             AppRoute.Settings,
         )

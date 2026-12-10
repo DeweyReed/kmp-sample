@@ -23,6 +23,7 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import com.github.deweyreed.souvenir.base.api.AppTheme
 import com.github.deweyreed.souvenir.feature.home.presentation.Detail
+import com.github.deweyreed.souvenir.feature.home.presentation.Favorites
 import com.github.deweyreed.souvenir.feature.home.presentation.Home
 import com.github.deweyreed.souvenir.feature.settings.presentation.Settings
 import dev.zacsweers.metro.createGraph
@@ -107,9 +108,22 @@ private fun SharedTransitionScope.AppNavDisplay(
                     onDetailClick = { articleId ->
                         navigator.navigate(route = AppRoute.Detail(articleId), singleTop = true)
                     },
-                    onSettingsClick = {
-                        navigator.navigate(AppRoute.Settings, singleTop = true)
+                    onFavoritesClick = {
+                        navigator.navigate(route = AppRoute.Favorites, singleTop = true)
                     },
+                    onSettingsClick = {
+                        navigator.navigate(route = AppRoute.Settings, singleTop = true)
+                    },
+                    sharedTransitionScope = this@AppNavDisplay,
+                    animatedContentScope = LocalNavAnimatedContentScope.current,
+                )
+            }
+            entry<AppRoute.Favorites> {
+                Favorites(
+                    onDetailClick = { articleId ->
+                        navigator.navigate(route = AppRoute.Detail(articleId), singleTop = true)
+                    },
+                    onBack = navigator::goBack,
                     sharedTransitionScope = this@AppNavDisplay,
                     animatedContentScope = LocalNavAnimatedContentScope.current,
                 )
