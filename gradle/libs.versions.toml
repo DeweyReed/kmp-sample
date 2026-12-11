@@ -2,7 +2,7 @@
 buildLogicJvmTarget = "21"
 appJvmTarget = "17"
 kotlin = "2.4.21"
-agp = "9.3.3"
+agp = "9.5.3"
 android-compileSdk-major = "37"
 android-compileSdk-minor = "1"
 android-minSdk = "24"
@@ -23,7 +23,7 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-kmpLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 android-lint = { id = "com.android.lint", version.ref = "agp" }
 ksp = { id = "com.google.devtools.ksp", version = "2.3.14" }
-metro = "dev.zacsweers.metro:1.6.0"
+metro = "dev.zacsweers.metro:1.6.1"
 room3 = { id = "androidx.room3", version.ref = "room3" }
 
 convention-kmp-library = { id = "convention-kmp-library" }
@@ -59,7 +59,7 @@ androidx-sqlite-bundled = "androidx.sqlite:sqlite-bundled:2.7.1"
 datastore-core = "androidx.datastore:datastore:1.3.0"
 datastore-preferences = "androidx.datastore:datastore-preferences:1.3.0"
 
-metro-viewModelCompose = "dev.zacsweers.metro:metrox-viewmodel-compose:1.6.0"
+metro-viewModelCompose = "dev.zacsweers.metro:metrox-viewmodel-compose:1.6.1"
 
 ktor-core = "io.ktor:ktor-client-core:3.6.2"
 ktor-defaults = "io.ktor:ktor-client-engine-defaults:3.6.2"
