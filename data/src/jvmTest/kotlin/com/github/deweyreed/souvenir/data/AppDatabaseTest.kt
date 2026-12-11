@@ -18,8 +18,9 @@ import kotlin.test.assertTrue
 class AppDatabaseTest {
     @Test
     fun `replaying Undo keeps newer saved metadata after feed eviction`() = runTest {
-        val builder = Room.inMemoryDatabaseBuilder<AppDatabase>()
-        val database = AppDatabaseProviders.getRoomDatabase(builder)
+        val database = AppDatabaseProviders.getRoomDatabase(
+            Room.inMemoryDatabaseBuilder<AppDatabase>()
+        )
         try {
             val dao = database.getArticleDao()
             val original = ArticleData(
@@ -72,32 +73,34 @@ class AppDatabaseTest {
                 )
             }
 
-            helper.runMigrationsAndValidate(version = 3, migrations = emptyList()).use { connection ->
-                connection.prepare("SELECT * FROM Article WHERE database_id = 7").use { statement ->
-                    assertTrue(statement.step())
-                    assertEquals(42L, statement.getLong(1))
-                    assertEquals(
-                        listOf(
-                            "Cached article",
-                            "https://example.com/article",
-                            "https://example.com/image.jpg",
-                            "Cached summary",
-                            "2026-01-01",
-                            "2026-01-02",
-                        ),
-                        (2..7).map(statement::getText),
-                    )
-                    assertFalse(statement.step())
-                }
-                connection.prepare("SELECT next_page FROM ArticlePagingState WHERE id = 0")
-                    .use { statement ->
-                        assertTrue(statement.step())
-                        assertEquals("articles?offset=1", statement.getText(0))
+            helper.runMigrationsAndValidate(version = 3, migrations = emptyList())
+                .use { connection ->
+                    connection.prepare("SELECT * FROM Article WHERE database_id = 7")
+                        .use { statement ->
+                            assertTrue(statement.step())
+                            assertEquals(42L, statement.getLong(1))
+                            assertEquals(
+                                listOf(
+                                    "Cached article",
+                                    "https://example.com/article",
+                                    "https://example.com/image.jpg",
+                                    "Cached summary",
+                                    "2026-01-01",
+                                    "2026-01-02",
+                                ),
+                                (2..7).map(statement::getText),
+                            )
+                            assertFalse(statement.step())
+                        }
+                    connection.prepare("SELECT next_page FROM ArticlePagingState WHERE id = 0")
+                        .use { statement ->
+                            assertTrue(statement.step())
+                            assertEquals("articles?offset=1", statement.getText(0))
+                        }
+                    connection.prepare("SELECT id FROM FavoriteArticle").use { statement ->
+                        assertFalse(statement.step())
                     }
-                connection.prepare("SELECT id FROM FavoriteArticle").use { statement ->
-                    assertFalse(statement.step())
                 }
-            }
         } finally {
             directory.deleteRecursively()
         }

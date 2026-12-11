@@ -450,7 +450,11 @@ private class FakeArticleDao : ArticleDao {
 
     override suspend fun insertFavorite(article: FavoriteArticleData) {
         if (saved.value.any { it.id == article.id }) return
-        saved.value += if (article.saveOrder == 0L) article.copy(saveOrder = nextSaveOrder++) else article
+        saved.value += if (article.saveOrder == 0L) {
+            article.copy(saveOrder = nextSaveOrder++)
+        } else {
+            article
+        }
     }
 
     override suspend fun deleteFavorite(id: Long) {
