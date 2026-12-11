@@ -4,6 +4,7 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.convention.kmp.compose)
+    alias(libs.plugins.dependencyGuard)
 }
 
 dependencies {
@@ -20,5 +21,11 @@ compose.desktop {
             packageName = "com.github.deweyreed.souvenir"
             packageVersion = libs.versions.version.name.get()
         }
+    }
+}
+
+dependencyGuard {
+    configuration("runtimeClasspath") {
+        modules = true
     }
 }

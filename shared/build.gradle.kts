@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.convention.kmp.compose)
     alias(libs.plugins.convention.metro)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.dependencyGuard)
 }
 
 kotlin {
@@ -31,5 +32,11 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+    }
+}
+
+dependencyGuard {
+    configuration("iosArm64CompileKlibraries") {
+        modules = true
     }
 }

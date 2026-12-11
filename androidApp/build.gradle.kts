@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.dependencyGuard)
 }
 
 kotlin {
@@ -45,4 +46,10 @@ dependencies {
     implementation(projects.shared)
     implementation(libs.androidx.activity.compose)
     lintChecks(libs.compose.lintChecks)
+}
+
+dependencyGuard {
+    configuration("releaseRuntimeClasspath") {
+        modules = true
+    }
 }

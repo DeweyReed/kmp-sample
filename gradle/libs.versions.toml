@@ -22,6 +22,7 @@ compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-kmpLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 android-lint = { id = "com.android.lint", version.ref = "agp" }
+dependencyGuard = "com.dropbox.dependency-guard:0.5.0"
 ksp = { id = "com.google.devtools.ksp", version = "2.3.14" }
 metro = "dev.zacsweers.metro:1.6.1"
 room3 = { id = "androidx.room3", version.ref = "room3" }
