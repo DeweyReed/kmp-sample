@@ -27,6 +27,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FavoritesViewModelTest {
@@ -36,8 +37,8 @@ class FavoritesViewModelTest {
         imageUrl = "https://example.com/images/2",
         summary = "Summary",
         url = "https://example.com/articles/2",
-        publishedAt = "2026-01-01",
-        updatedAt = "2026-01-02",
+        publishedAt = Instant.parse("2026-01-01T00:00:00Z"),
+        updatedAt = Instant.parse("2026-01-02T00:00:00Z"),
         isFavorite = true,
     )
     private val older = newer.copy(id = 1L, title = "Older save")

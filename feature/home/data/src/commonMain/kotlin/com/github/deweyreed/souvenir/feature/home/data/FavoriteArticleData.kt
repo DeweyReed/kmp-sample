@@ -5,6 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import com.github.deweyreed.souvenir.feature.home.api.ArticleEntity
+import kotlin.time.Instant
 
 @Entity(
     tableName = "FavoriteArticle",
@@ -62,8 +63,8 @@ internal fun FavoriteArticleData.toEntity(): ArticleEntity {
         imageUrl = imageUrl,
         summary = summary,
         url = url,
-        publishedAt = publishedAt,
-        updatedAt = updatedAt,
+        publishedAt = Instant.parseOrNull(publishedAt),
+        updatedAt = Instant.parseOrNull(updatedAt),
         isFavorite = true,
     )
 }

@@ -6,6 +6,7 @@ import androidx.room3.PrimaryKey
 import com.github.deweyreed.souvenir.feature.home.api.ArticleEntity
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.time.Instant
 
 @Entity(tableName = "Article")
 data class ArticleData(
@@ -35,8 +36,8 @@ internal fun ArticleData.toEntity(isFavorite: Boolean): ArticleEntity {
         imageUrl = imageUrl,
         summary = summary,
         url = url,
-        publishedAt = publishedAt,
-        updatedAt = updatedAt,
+        publishedAt = Instant.parseOrNull(publishedAt),
+        updatedAt = Instant.parseOrNull(updatedAt),
         isFavorite = isFavorite,
     )
 }
@@ -48,8 +49,8 @@ internal fun ArticleEntity.toData(): ArticleData {
         url = url,
         imageUrl = imageUrl,
         summary = summary,
-        publishedAt = publishedAt,
-        updatedAt = updatedAt,
+        publishedAt = publishedAt?.toString().orEmpty(),
+        updatedAt = updatedAt?.toString().orEmpty(),
     )
 }
 

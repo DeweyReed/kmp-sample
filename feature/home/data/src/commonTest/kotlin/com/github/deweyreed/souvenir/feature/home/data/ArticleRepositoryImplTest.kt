@@ -38,6 +38,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import kotlin.time.Instant
 
 class ArticleRepositoryImplTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -119,21 +120,63 @@ class ArticleRepositoryImplTest {
     }
 
     @Test
-    fun `saving a card uses Home fields or its snapshot`() = runTest(testDispatcher) {
-        val evicted = article(1L)
+    fun `refresh keeps articles with unreadable timestamps`() = runTest(testDispatcher) {
+        val published = article(1L).copy(
+            publishedAt = "2026-01-01T05:30:00.123456789+05:30",
+            updatedAt = "unknown",
+        )
+        val updated = article(2L).copy(
+            publishedAt = "unknown",
+            updatedAt = "2026-02-01T00:00:00.456-04:00",
+        )
+        respondToRequest = { respondWithPage(published, updated) }
+
+        repository.refreshItems()
+
+        val articles = repository.getItemsPagination().flow.first()
+        assertEquals(listOf(published.id, updated.id), articles.map { it.id })
+        val (publishedCard, updatedCard) = articles
+        assertEquals(Instant.parse("2026-01-01T00:00:00.123456789Z"), publishedCard.publishedAt)
+        assertNull(publishedCard.updatedAt)
+        assertNull(updatedCard.publishedAt)
+        assertEquals(Instant.parse("2026-02-01T04:00:00.456Z"), updatedCard.updatedAt)
+        assertEquals(publishedCard, repository.getItemFlow(published.id).first())
+        assertEquals(updatedCard, repository.getItemFlow(updated.id).first())
+    }
+
+    @Test
+    fun `saving a card uses current fields or its snapshot`() = runTest(testDispatcher) {
+        val evicted = article(1L).copy(
+            publishedAt = "2026-01-01",
+            updatedAt = "2026-02-01T01:00:00.123+01:00",
+        )
         val stale = article(2L)
         val latest = article(id = stale.id, edition = 2)
         dao.feed.value = listOf(evicted, stale)
-        val (evictedCard, staleCard) = repository.getItemsPagination().flow.first()
+        val feed = repository.getItemsPagination().flow
+        val (evictedCard, staleCard) = feed.first()
+        respondToRequest = { respondWithPage(latest) }
+        repository.refreshItems()
+        val latestCard = feed.first().single()
 
-        dao.feed.value = listOf(latest)
         repository.saveFavorite(evictedCard)
         repository.saveFavorite(staleCard)
 
+        val favorites = repository.getFavoritesFlow().first()
         assertEquals(
-            listOf(latest, evicted).map { it.toEntity(isFavorite = true) },
-            repository.getFavoritesFlow().first(),
+            listOf(latestCard.copy(isFavorite = true), evictedCard.copy(isFavorite = true)),
+            favorites,
         )
+        val (currentFavorite, evictedFavorite) = favorites
+        assertEquals(Instant.parse(latest.publishedAt), currentFavorite.publishedAt)
+        assertEquals(Instant.parse(latest.updatedAt), currentFavorite.updatedAt)
+        assertNull(evictedFavorite.publishedAt)
+        val expectedUpdate = "2026-02-01T00:00:00.123Z"
+        assertEquals(Instant.parse(expectedUpdate), evictedFavorite.updatedAt)
+        val savedSnapshot = assertNotNull(dao.getFavoriteFlow(evicted.id).first())
+        assertEquals("", savedSnapshot.publishedAt)
+        assertEquals(expectedUpdate, savedSnapshot.updatedAt)
+        assertEquals(evictedFavorite, repository.getItemFlow(evicted.id).first())
     }
 
     @Test
@@ -238,8 +281,8 @@ class ArticleRepositoryImplTest {
             imageUrl = cached.imageUrl,
             summary = cached.summary,
             url = cached.url,
-            publishedAt = cached.publishedAt,
-            updatedAt = cached.updatedAt,
+            publishedAt = Instant.parse(cached.publishedAt),
+            updatedAt = Instant.parse(cached.updatedAt),
             isFavorite = false,
         )
         val favorite = card.copy(isFavorite = true)
@@ -316,17 +359,23 @@ class ArticleRepositoryImplTest {
 
     @Test
     fun `Undo restores the offline favorite and its position`() = runTest(testDispatcher) {
-        val saved = (1L..3L).map { article(it) }
+        val middle = article(2L).copy(updatedAt = "unknown")
+        val saved = listOf(article(1L), middle, article(3L))
         saved.forEach { dao.insertFavorite(it.toFavoriteArticleData(saveOrder = 0L)) }
         val updates = repository.getFavoritesFlow().produceIn(backgroundScope)
         val expected = saved.asReversed().map { it.toEntity(isFavorite = true) }
 
         assertEquals(expected, updates.receive())
-        val undo = assertNotNull(repository.removeFavorite(id = 2L))
-        assertEquals(expected.filterNot { it.id == 2L }, updates.receive())
-        assertNull(repository.removeFavorite(id = 2L))
+        val undo = assertNotNull(repository.removeFavorite(middle.id))
+        assertEquals(expected.filterNot { it.id == middle.id }, updates.receive())
+        assertNull(repository.removeFavorite(middle.id))
         undo()
-        assertEquals(expected, updates.receive())
+        val restored = updates.receive()
+        assertEquals(expected, restored)
+        val restoredMiddle = restored[1]
+        assertEquals(Instant.parse(middle.publishedAt), restoredMiddle.publishedAt)
+        assertNull(restoredMiddle.updatedAt)
+        assertEquals(restoredMiddle, repository.getItemFlow(middle.id).first())
     }
 
     @Test

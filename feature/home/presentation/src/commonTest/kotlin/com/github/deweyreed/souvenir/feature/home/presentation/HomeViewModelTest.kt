@@ -26,6 +26,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
@@ -37,8 +38,8 @@ class HomeViewModelTest {
         imageUrl = "https://example.com/images/1",
         summary = "Summary",
         url = "https://example.com/articles/1",
-        publishedAt = "2026-01-01",
-        updatedAt = "2026-01-02",
+        publishedAt = Instant.parse("2026-01-01T00:00:00Z"),
+        updatedAt = Instant.parse("2026-01-02T00:00:00Z"),
         isFavorite = false,
     )
     private lateinit var repository: FakeArticleRepository
@@ -70,8 +71,8 @@ class HomeViewModelTest {
                 imageUrl = "Image 1",
                 summary = "Summary 1",
                 url = "https://example.com/articles/1",
-                publishedAt = "2026-01-01",
-                updatedAt = "2026-01-02",
+                publishedAt = Instant.parse("2026-01-01T00:00:00Z"),
+                updatedAt = Instant.parse("2026-01-02T00:00:00Z"),
                 isFavorite = false,
             ),
             ArticleEntity(
@@ -80,8 +81,8 @@ class HomeViewModelTest {
                 imageUrl = "Image 2",
                 summary = "Summary 2",
                 url = "https://example.com/articles/2",
-                publishedAt = "2026-01-01",
-                updatedAt = "2026-01-02",
+                publishedAt = Instant.parse("2026-01-01T00:00:00Z"),
+                updatedAt = Instant.parse("2026-01-02T00:00:00Z"),
                 isFavorite = false,
             ),
         )
@@ -100,8 +101,8 @@ class HomeViewModelTest {
                 imageUrl = "Cached image",
                 summary = "Cached summary",
                 url = "https://example.com/articles/1",
-                publishedAt = "2026-01-01",
-                updatedAt = "2026-01-02",
+                publishedAt = Instant.parse("2026-01-01T00:00:00Z"),
+                updatedAt = Instant.parse("2026-01-02T00:00:00Z"),
                 isFavorite = false,
             ),
         )
