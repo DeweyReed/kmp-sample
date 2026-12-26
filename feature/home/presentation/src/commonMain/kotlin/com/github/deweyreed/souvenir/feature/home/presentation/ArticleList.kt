@@ -1,7 +1,5 @@
 package com.github.deweyreed.souvenir.feature.home.presentation
 
-import androidx.compose.animation.AnimatedContentScope
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -43,17 +40,14 @@ internal fun ArticleList(
     items: List<ArticleEntity>,
     onItemClick: (Long) -> Unit,
     onFavoriteClick: (ArticleEntity) -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedContentScope: AnimatedContentScope,
     modifier: Modifier = Modifier,
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
-    contentPadding: PaddingValues = PaddingValues.Zero,
 ) {
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Adaptive(240.dp),
         modifier = modifier,
         state = state,
-        contentPadding = contentPadding + PaddingValues(16.dp),
+        contentPadding = PaddingValues(16.dp),
         verticalItemSpacing = 16.dp,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -62,8 +56,6 @@ internal fun ArticleList(
                 article = item,
                 onClick = { onItemClick(item.id) },
                 onFavoriteClick = { onFavoriteClick(item) },
-                sharedTransitionScope = sharedTransitionScope,
-                animatedContentScope = animatedContentScope,
                 modifier = Modifier.animateItem(),
             )
         }
@@ -75,31 +67,21 @@ private fun CardContent(
     article: ArticleEntity,
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedContentScope: AnimatedContentScope,
     modifier: Modifier = Modifier,
 ) {
     Card(onClick = onClick, modifier = modifier) {
-        sharedTransitionScope.run {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalPlatformContext.current)
-                    .data(article.imageUrl)
-                    .crossfade(true)
-                    .placeholderMemoryCacheKey(article.imageUrl)
-                    .memoryCacheKey(article.imageUrl)
-                    .build(),
-                contentDescription = article.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .sharedElement(
-                        sharedContentState = rememberSharedContentState(article.id),
-                        animatedVisibilityScope = animatedContentScope,
-                    )
-                    .fillMaxWidth()
-                    .height(180.dp)
-                    .clip(CardDefaults.shape),
-            )
-        }
+        AsyncImage(
+            model = ImageRequest.Builder(LocalPlatformContext.current)
+                .data(article.imageUrl)
+                .crossfade(true)
+                .build(),
+            contentDescription = article.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .clip(CardDefaults.shape),
+        )
         Column(modifier = Modifier.padding(16.dp)) {
             Row {
                 Text(

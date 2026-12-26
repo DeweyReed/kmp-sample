@@ -1,8 +1,5 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.github.deweyreed.souvenir.feature.settings.presentation
 
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -40,61 +36,53 @@ import souvenir.base.presentation.generated.resources.back
 @Composable
 fun Settings(
     onBack: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
     modifier: Modifier = Modifier,
 ) {
     val viewModel = metroViewModel<SettingsViewModel>()
     SideEffect(viewModel) { viewModel.load() }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    SettingsUi(
+    Content(
         uiState = uiState,
         onAction = viewModel::onAction,
         onBack = onBack,
-        sharedTransitionScope = sharedTransitionScope,
         modifier = modifier,
     )
 }
 
 @Composable
-private fun SettingsUi(
+private fun Content(
     uiState: SettingsUiState,
     onAction: (SettingsAction) -> Unit,
     onBack: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            sharedTransitionScope.run {
-                TopAppBar(
-                    title = { Text("Settings") },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painter = painterResource(Res.drawable.back),
-                                contentDescription = "Back",
-                            )
-                        }
-                    },
-                    modifier = Modifier.renderInSharedTransitionScopeOverlay(
-                        zIndexInOverlay = 1f,
-                    ),
-                )
-            }
+            TopAppBar(
+                title = { Text("Settings") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = painterResource(Res.drawable.back),
+                            contentDescription = "Back",
+                        )
+                    }
+                },
+            )
         },
     ) { padding ->
-        SettingsContent(
+        Options(
             uiState = uiState,
             onAction = onAction,
-            contentPadding = padding,
             modifier = Modifier.fillMaxSize(),
+            contentPadding = padding,
         )
     }
 }
 
 @Composable
-private fun SettingsContent(
+private fun Options(
     uiState: SettingsUiState,
     onAction: (SettingsAction) -> Unit,
     modifier: Modifier = Modifier,
